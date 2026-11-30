@@ -73,13 +73,6 @@ import {
 /* Props                                                                */
 /* ------------------------------------------------------------------ */
 
-interface QuickTemplate {
-  description: string;
-  amount: number;
-  category: string;
-  paymentMethod: string;
-}
-
 interface AddExpenseSheetProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -88,7 +81,7 @@ interface AddExpenseSheetProps {
   initialValues?: Partial<ExpenseFormValues> & { id?: string };
   onSubmit: (values: ExpenseFormValues, editingId?: string) => Promise<void>;
   existingTags?: string[];
-  quickTemplates?: QuickTemplate[];
+  quickAddNames?: string[];
 }
 
 /* ------------------------------------------------------------------ */
@@ -137,7 +130,7 @@ interface ExpenseFormBodyProps {
   onSubmit: (values: ExpenseFormValues, editingId?: string) => Promise<void>;
   open: boolean;
   existingTags?: string[];
-  quickTemplates?: QuickTemplate[];
+  quickAddNames?: string[];
 }
 
 function ExpenseFormBody({
@@ -150,7 +143,7 @@ function ExpenseFormBody({
   onSubmit,
   open,
   existingTags,
-  quickTemplates,
+  quickAddNames,
 }: ExpenseFormBodyProps) {
   const { user } = useAuth();
   const { toast } = useToast();
@@ -503,26 +496,26 @@ function ExpenseFormBody({
         <div className="space-y-5 pb-4">
 
           {/* 0. Quick-add templates */}
-          {!isEditMode && quickTemplates && quickTemplates.length > 0 && (
+          {!isEditMode && quickAddNames && quickAddNames.length > 0 && (
             <div className="space-y-2">
               <span className="font-code text-[0.6rem] uppercase tracking-[0.2em] text-muted-foreground">
                 Quick add
               </span>
               <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1 snap-x scrollbar-none">
-                {quickTemplates.map((tpl, idx) => (
+                {quickAddNames.map((description) => (
                   <button
-                    key={idx}
+                    key={description}
                     type="button"
                     onClick={() => {
                       setFormState((prev) => ({
                         ...prev,
-                        description: tpl.description,
+                        description,
                       }));
                     }}
                     className="flex min-h-[44px] shrink-0 snap-start items-center rounded-md border border-border bg-card px-3 py-2 font-code text-xs text-muted-foreground hover:bg-muted transition-colors"
                   >
                     <span className="max-w-[10rem] truncate">
-                      {tpl.description.length > 16 ? tpl.description.slice(0, 16) + '…' : tpl.description}
+                      {description.length > 16 ? description.slice(0, 16) + '…' : description}
                     </span>
                   </button>
                 ))}
@@ -942,7 +935,7 @@ export function AddExpenseSheet({
   initialValues,
   onSubmit,
   existingTags,
-  quickTemplates,
+  quickAddNames,
 }: AddExpenseSheetProps) {
   const isMobile = useIsMobile();
   const isEditMode = Boolean(initialValues?.id);
@@ -969,7 +962,7 @@ export function AddExpenseSheet({
     onSubmit,
     open,
     existingTags,
-    quickTemplates,
+    quickAddNames,
   };
 
   if (isMobile) {

@@ -138,29 +138,31 @@ const AppLayout = () => {
     return [...set].sort();
   }, [viewExpenses]);
 
-  const quickTemplates = React.useMemo(() => {
+  const quickAddNames = React.useMemo(() => {
     const cutoff = Date.now() - 90 * 24 * 60 * 60 * 1000;
-    const recent = viewExpenses.filter((e) => new Date(e.date).getTime() >= cutoff);
-    const groups: Record<string, { count: number; description: string; amount: number; category: string; paymentMethod: string; lastDate: number }> = {};
-    for (const e of recent) {
-      const key = e.description.trim().toLowerCase() + '|' + e.category;
-      const t = new Date(e.date).getTime();
-      if (!groups[key]) {
-        groups[key] = { count: 0, description: e.description, amount: e.amount, category: e.category, paymentMethod: e.paymentMethod, lastDate: t };
+    const groups = new Map<string, { count: number; description: string; lastDate: number }>();
+    for (const expense of viewExpenses) {
+      const date = new Date(expense.date).getTime();
+      const description = expense.description.trim();
+      if (!(date >= cutoff) || !description) continue;
+
+      const key = description.toLowerCase();
+      const group = groups.get(key);
+      if (!group) {
+        groups.set(key, { count: 1, description, lastDate: date });
+        continue;
       }
-      groups[key].count += 1;
-      if (t > groups[key].lastDate) {
-        groups[key].lastDate = t;
-        groups[key].description = e.description;
-        groups[key].amount = e.amount;
-        groups[key].paymentMethod = e.paymentMethod;
+      group.count++;
+      if (date > group.lastDate) {
+        group.description = description;
+        group.lastDate = date;
       }
     }
-    return Object.values(groups)
-      .filter((g) => g.count >= 2)
+    return Array.from(groups.values())
+      .filter((group) => group.count >= 2)
       .sort((a, b) => b.count - a.count)
       .slice(0, 4)
-      .map(({ description, amount, category, paymentMethod }) => ({ description, amount, category, paymentMethod }));
+      .map((group) => group.description);
   }, [viewExpenses]);
 
   const handleAddExpense = async (values: ExpenseFormValues) => {
@@ -298,7 +300,7 @@ const AppLayout = () => {
         defaultGroupId={selectedGroup?.id ?? null}
         onSubmit={handleAddExpense}
         existingTags={existingTags}
-        quickTemplates={quickTemplates}
+        quickAddNames={quickAddNames}
       />
     </div>
   );
