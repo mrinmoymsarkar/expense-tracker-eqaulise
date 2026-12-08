@@ -1,4 +1,4 @@
-import { suggestPrefix, suggestFuzzy } from '../src/lib/name-suggestions';
+import { suggestPrefix, suggestFuzzy } from '@/lib/name-suggestions';
 import { names, big, report } from './prepared';
 
 const cases = names
