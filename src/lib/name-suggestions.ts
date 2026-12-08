@@ -22,4 +22,4 @@ const rank = (max: number) => (list: string[], typed: string) => {
 export const suggestPrefix = rank(0);
 export const suggestFuzzy = rank(1);
 
-export const suggestNames = suggestPrefix;
+export const suggestNames = suggestFuzzy;
