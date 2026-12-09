@@ -1,6 +1,6 @@
 import { readFileSync } from 'fs';
 
-const rows = readFileSync('equalize-expenses-2026-11-29.csv', 'utf8')
+const rows = readFileSync('equalize-expenses-2026-12-05.csv', 'utf8')
   .split('\n')
   .slice(1);
 export const names = [...new Set(rows
