@@ -123,12 +123,9 @@ export function computeSplits(
     const totalPaise = Math.round(total * 100);
     const sharePaise = Math.floor(totalPaise / n);
     const extraPaise = totalPaise - sharePaise * n;
-    const result: SplitMap = {};
-    for (let i = 0; i < n; i++) {
-      // Distribute the remainder in member order, at most one paisa each.
-      result[memberUids[i]] = (sharePaise + (i < extraPaise ? 1 : 0)) / 100;
-    }
-    return result;
+    return Object.fromEntries(
+      memberUids.map((id, i) => [id, (sharePaise + (i < extraPaise ? 1 : 0)) / 100]),
+    );
   }
 
   if (method === 'exact') {

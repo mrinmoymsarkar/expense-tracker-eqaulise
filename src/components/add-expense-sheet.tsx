@@ -547,7 +547,6 @@ function ExpenseFormBody({
               <input
                 ref={amountRef}
                 type="text"
-                inputMode="text"
                 placeholder="0"
                 value={formState.amount}
                 onChange={(e) =>

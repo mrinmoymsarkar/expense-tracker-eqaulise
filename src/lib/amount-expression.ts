@@ -17,11 +17,10 @@ function amountValue(node: MathNode): number {
 }
 
 export function evaluateAmount(text: string): number | null {
-  const expression = text.trim();
-  if (!/^[\d.\s+*/()-]+$/.test(expression)) return null;
+  if (!/^[\d.\s+*/()-]+$/.test(text)) return null;
   try {
-    const result = round(amountValue(parse(expression)), 2);
-    const paise = Math.round(result * 100);
+    const rounded = round(amountValue(parse(text.trim())), 2);
+    const paise = Math.round(rounded * 100);
     return Number.isSafeInteger(paise) ? paise / 100 : null;
   } catch {
     return null;
