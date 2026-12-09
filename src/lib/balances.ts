@@ -120,16 +120,12 @@ export function computeSplits(
   if (n === 0) return {};
 
   if (method === 'equal') {
-    const base = Math.round((total / n) * 100) / 100;
-    const result: SplitMap = {};
-    let assigned = 0;
-    for (let i = 1; i < n; i++) {
-      result[memberUids[i]] = base;
-      assigned += base;
-    }
-    // First member absorbs rounding remainder
-    result[memberUids[0]] = Math.round((total - assigned) * 100) / 100;
-    return result;
+    const totalPaise = Math.round(total * 100);
+    const sharePaise = Math.floor(totalPaise / n);
+    const extraPaise = totalPaise - sharePaise * n;
+    return Object.fromEntries(
+      memberUids.map((id, i) => [id, (sharePaise + (i < extraPaise ? 1 : 0)) / 100]),
+    );
   }
 
   if (method === 'exact') {
